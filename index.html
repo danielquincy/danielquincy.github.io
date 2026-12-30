@@ -923,24 +923,99 @@
         }
         #carouselCount { white-space: nowrap; }
 
-        /* --- IMAGEN AMPLIADA --- */
-        .lightbox {
+        .open-viewer {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 0.6rem;
+            border: 0;
+            border-radius: 8px;
+            background: var(--text-primary);
+            color: var(--btn-text-color);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .open-viewer:hover { transform: translateY(-2px); }
+        .open-viewer i { margin-right: 8px; }
+
+        /* --- VISUALIZADOR DE IMÁGENES (siempre oscuro, en ambos temas) --- */
+        .viewer {
             position: fixed;
             inset: 0;
             z-index: 4000;
             display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.8rem;
-            padding: 3.5rem 1rem 1.5rem;
-            background: rgba(0, 0, 0, 0.94);
-            cursor: zoom-out;
+            grid-template-rows: auto minmax(0, 1fr) auto auto;
+            grid-template-columns: minmax(0, 1fr);
+            background: #0a0a0c;
+            color: #ddd;
         }
-        .lightbox.active { display: flex; }
-        .lightbox img { max-width: 100%; min-height: 0; flex: 0 1 auto; object-fit: contain; }
-        .lightbox p { color: #ccc; font-family: var(--font-mono); font-size: 0.85rem; text-align: center; }
-        .lightbox .modal-close-btn { position: absolute; top: 12px; right: 12px; color: #fff; }
+        .viewer.active { display: grid; }
+
+        .viewer-bar { display: flex; align-items: center; gap: 0.4rem; padding: 8px 12px; border-bottom: 1px solid #26262c; }
+        .viewer-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #fff;
+        }
+        .viewer-btn {
+            flex: 0 0 auto;
+            min-width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 8px;
+            background: none;
+            color: #ddd;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .viewer-btn:hover { background: #26262c; color: #fff; }
+        .viewer-btn:disabled { opacity: 0.35; cursor: default; background: none; }
+        #viewer-zoom { min-width: 60px; font-size: 0.85rem; }
+
+        .viewer-main { position: relative; min-height: 0; }
+        .viewer-stage { position: absolute; inset: 0; display: flex; overflow: auto; }
+        /* margin auto centra la imagen y permite recorrerla entera cuando es mayor que el área */
+        .viewer-stage img { display: block; flex: none; margin: auto; cursor: zoom-in; user-select: none; }
+        .viewer-stage { touch-action: pinch-zoom; }
+        .viewer-stage.zoomed { touch-action: pan-x pan-y pinch-zoom; }
+        .viewer-stage.zoomed img { cursor: grab; }
+        .viewer-stage.dragging img { cursor: grabbing; }
+        .viewer .carousel-btn { width: 48px; height: 48px; color: #fff; }
+
+        .viewer-caption { display: flex; justify-content: space-between; gap: 1rem; padding: 10px 16px; font-family: var(--font-mono); font-size: 0.85rem; }
+        #viewer-count { white-space: nowrap; }
+
+        .viewer-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 14px; scrollbar-width: thin; scrollbar-color: #444 transparent; }
+        .viewer-thumb {
+            flex: 0 0 96px;
+            height: 60px;
+            padding: 0;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #1a1a1f;
+            opacity: 0.55;
+            cursor: pointer;
+        }
+        .viewer-thumb:first-child { margin-left: auto; }
+        .viewer-thumb:last-child { margin-right: auto; }
+        .viewer-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+        .viewer-thumb:hover { opacity: 1; }
+        .viewer-thumb[aria-current] { opacity: 1; border-color: #00f3ff; }
+
+        @media (max-width: 600px) {
+            .viewer-thumb { flex-basis: 72px; height: 46px; }
+            .viewer .carousel-btn { width: 40px; height: 40px; }
+        }
+        @media (max-height: 480px) { .viewer-thumbs { display: none; } }
 
         .carousel-btn {
             position: absolute;
@@ -1320,13 +1395,23 @@
         </div>
     </div>
 
-    <!-- IMAGEN AMPLIADA -->
-    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
-        <button class="modal-close-btn" id="lightbox-close" aria-label="Cerrar">✕</button>
-        <button class="carousel-btn prev" onclick="stepGallery(-1)" aria-label="Anterior">&#10094;</button>
-        <img id="lightbox-img" alt="">
-        <button class="carousel-btn next" onclick="stepGallery(1)" aria-label="Siguiente">&#10095;</button>
-        <p id="lightbox-caption"></p>
+    <!-- VISUALIZADOR DE IMÁGENES -->
+    <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+        <div class="viewer-bar">
+            <div class="viewer-title" id="viewer-title"></div>
+            <button class="viewer-btn" id="viewer-out"><i class="fas fa-minus"></i></button>
+            <button class="viewer-btn" id="viewer-zoom"></button>
+            <button class="viewer-btn" id="viewer-in"><i class="fas fa-plus"></i></button>
+            <button class="viewer-btn" id="viewer-full"><i class="fas fa-expand"></i></button>
+            <button class="viewer-btn" id="viewer-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="viewer-main">
+            <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt="" draggable="false"></div>
+            <button class="carousel-btn prev" id="viewer-prev">&#10094;</button>
+            <button class="carousel-btn next" id="viewer-next">&#10095;</button>
+        </div>
+        <div class="viewer-caption" aria-live="polite"><span id="viewer-caption"></span><span id="viewer-count"></span></div>
+        <div class="viewer-thumbs" id="viewer-thumbs"></div>
     </div>
 
     <script>
@@ -1406,6 +1491,12 @@
                 prev: 'Anterior',
                 next: 'Siguiente',
                 zoom: 'Ampliar',
+                openViewer: 'VER EN GRANDE',
+                zoomIn: 'Acercar',
+                zoomOut: 'Alejar',
+                zoomReset: 'Ajustar a la pantalla',
+                fullscreen: 'Pantalla completa',
+                closeViewer: 'Cerrar visualizador',
                 titleAbout: 'Acerca de mí',
                 aboutText: `
                     <p><strong>Hola, soy Daniel Prado.</strong></p>
@@ -1472,6 +1563,12 @@
                 prev: 'Previous',
                 next: 'Next',
                 zoom: 'Enlarge',
+                openViewer: 'VIEW FULL SIZE',
+                zoomIn: 'Zoom in',
+                zoomOut: 'Zoom out',
+                zoomReset: 'Fit to screen',
+                fullscreen: 'Full screen',
+                closeViewer: 'Close viewer',
                 titleAbout: 'About Me',
                 aboutText: `
                     <p><strong>Hi, I'm Daniel Prado.</strong></p>
@@ -2044,6 +2141,7 @@
         let currentSlideIndex = 0;
         let totalSlides = 0;
         let currentImages = [];
+        let currentTitle = '';
         let lastFocused = null;
 
         // Proyectos destacados: van primero y llevan etiqueta
@@ -2311,18 +2409,21 @@
                                 <button class="carousel-btn next" onclick="moveSlide(1)" aria-label="${t.next}">&#10095;</button>
                                 <div class="carousel-track" id="carouselTrack">${item.images.map((img, index) => `
                                     <div class="carousel-slide">
-                                        <button class="carousel-zoom" onclick="openLightbox(${index})" aria-label="${t.zoom}: ${getText(img.caption)}">
+                                        <button class="carousel-zoom" onclick="openViewer(${index})" aria-label="${t.zoom}: ${getText(img.caption)}">
                                             <img src="${img.url}" class="carousel-img" alt="${getText(img.caption)}" ${index > 1 ? 'loading="lazy"' : ''}>
                                         </button>
                                     </div>`).join('')}
                                 </div>
                             </div>
                             <div class="carousel-caption"><span id="carouselCaption"></span><span id="carouselCount"></span></div>
+                            <button class="open-viewer" id="open-viewer" onclick="openViewer(currentSlideIndex)"><i class="fas fa-expand"></i>${t.openViewer} (${totalSlides})</button>
                         `;
                         currentImages = item.images;
+                        currentTitle = item.title;
                         const track = document.getElementById('carouselTrack');
                         // El dedo desplaza la pista; aquí solo se sigue su posición
                         track.addEventListener('scroll', () => {
+                            if (!track.isConnected || !track.clientWidth) return; // ya se cerró el detalle
                             const index = Math.round(track.scrollLeft / track.clientWidth);
                             if (index !== currentSlideIndex) { currentSlideIndex = index; updateCaption(); }
                         }, { passive: true });
@@ -2360,32 +2461,147 @@
             document.getElementById('carouselCount').textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
         }
 
-        // Imagen ampliada
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightbox-img');
+        // --- VISUALIZADOR DE IMÁGENES ---
+        const viewer = document.getElementById('viewer');
+        const viewerStage = document.getElementById('viewer-stage');
+        const viewerImg = document.getElementById('viewer-img');
+        const viewerThumbs = document.getElementById('viewer-thumbs');
+        const viewerFull = document.getElementById('viewer-full');
+        const behindViewer = [modal, document.querySelector('.layout-container')];
+        const MAX_ZOOM = 4;
+        let viewerZoom = 1; // 1 = imagen completa ajustada a la pantalla
+        const viewerOpen = () => viewer.classList.contains('active');
 
-        function openLightbox(index) {
-            const img = currentImages[index];
-            lightboxImg.src = img.url;
-            lightboxImg.alt = getText(img.caption);
-            document.getElementById('lightbox-caption').textContent = `${getText(img.caption)} (${index + 1} / ${totalSlides})`;
-            lightbox.classList.add('active');
-            document.getElementById('lightbox-close').focus();
+        // Tamaño con el que la imagen entra completa; las pequeñas crecen hasta el doble
+        function fitScale() {
+            return Math.min(viewerStage.clientWidth / viewerImg.naturalWidth, viewerStage.clientHeight / viewerImg.naturalHeight, 2);
         }
 
-        function closeLightbox() {
-            lightbox.classList.remove('active');
-            const zoomBtn = document.querySelectorAll('.carousel-zoom')[currentSlideIndex];
-            if (zoomBtn) zoomBtn.focus({ preventScroll: true });
+        // Cambia el zoom manteniendo fijo el punto indicado (por defecto, el centro)
+        function setZoom(zoom, clientX, clientY) {
+            if (!viewerImg.naturalWidth) return;
+            const box = viewerStage.getBoundingClientRect();
+            const before = viewerImg.getBoundingClientRect();
+            const x = clientX ?? box.left + box.width / 2;
+            const y = clientY ?? box.top + box.height / 2;
+            const fx = before.width ? (x - before.left) / before.width : 0.5;
+            const fy = before.height ? (y - before.top) / before.height : 0.5;
+
+            viewerZoom = Math.min(MAX_ZOOM, Math.max(1, zoom));
+            const scale = fitScale() * viewerZoom;
+            viewerStage.style.overflow = viewerZoom > 1 ? 'auto' : 'hidden';
+            viewerImg.style.width = `${Math.floor(viewerImg.naturalWidth * scale)}px`;
+            viewerImg.style.height = `${Math.floor(viewerImg.naturalHeight * scale)}px`;
+            const after = viewerImg.getBoundingClientRect();
+            viewerStage.scrollLeft += after.left + fx * after.width - x;
+            viewerStage.scrollTop += after.top + fy * after.height - y;
+
+            viewerStage.classList.toggle('zoomed', viewerZoom > 1);
+            document.getElementById('viewer-zoom').textContent = `${Math.round(viewerZoom * 100)}%`;
+            document.getElementById('viewer-out').disabled = viewerZoom <= 1;
+            document.getElementById('viewer-in').disabled = viewerZoom >= MAX_ZOOM;
         }
 
-        function stepGallery(step) {
-            if (!lightbox.classList.contains('active')) return moveSlide(step);
-            setSlide(currentSlideIndex + step, false);
-            openLightbox(currentSlideIndex);
+        function showInViewer(index) {
+            setSlide(index, false); // la galería del detalle queda en la misma imagen
+            const img = currentImages[currentSlideIndex];
+            viewerZoom = 1;
+            viewerImg.style.visibility = 'hidden';
+            viewerImg.src = img.url;
+            viewerImg.alt = getText(img.caption);
+            document.getElementById('viewer-caption').textContent = getText(img.caption);
+            document.getElementById('viewer-count').textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
+            [...viewerThumbs.children].forEach((thumb, i) => {
+                if (i !== currentSlideIndex) return thumb.removeAttribute('aria-current');
+                thumb.setAttribute('aria-current', 'true');
+                viewerThumbs.scrollLeft = thumb.offsetLeft - (viewerThumbs.clientWidth - thumb.offsetWidth) / 2;
+            });
+        }
+        viewerImg.addEventListener('load', () => { setZoom(1); viewerImg.style.visibility = ''; });
+
+        function openViewer(index) {
+            const t = staticTranslations[currentLang];
+            const labels = { out: t.zoomOut, zoom: t.zoomReset, in: t.zoomIn, full: t.fullscreen, close: t.closeViewer, prev: t.prev, next: t.next };
+            Object.entries(labels).forEach(([id, label]) => {
+                const btn = document.getElementById(`viewer-${id}`);
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+            });
+            document.getElementById('viewer-title').textContent = currentTitle;
+            viewerThumbs.replaceChildren(...currentImages.map((img, i) => {
+                const thumb = document.createElement('button');
+                thumb.className = 'viewer-thumb';
+                thumb.setAttribute('aria-label', `${i + 1}. ${getText(img.caption)}`);
+                thumb.innerHTML = `<img src="${img.url}" alt="" loading="lazy" draggable="false">`;
+                thumb.addEventListener('click', () => showInViewer(i));
+                return thumb;
+            }));
+            const single = totalSlides < 2;
+            [viewerThumbs, document.getElementById('viewer-prev'), document.getElementById('viewer-next')].forEach(el => { el.style.display = single ? 'none' : ''; });
+            viewer.classList.add('active');
+            behindViewer.forEach(el => { el.inert = true; });
+            showInViewer(index);
+            document.getElementById('viewer-close').focus();
         }
 
-        lightbox.addEventListener('click', e => { if (!e.target.closest('.carousel-btn')) closeLightbox(); });
+        async function closeViewer() {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            viewer.classList.remove('active');
+            behindViewer.forEach(el => { el.inert = false; });
+            document.getElementById('open-viewer').focus({ preventScroll: true });
+        }
+
+        document.getElementById('viewer-close').addEventListener('click', closeViewer);
+        document.getElementById('viewer-prev').addEventListener('click', () => showInViewer(currentSlideIndex - 1));
+        document.getElementById('viewer-next').addEventListener('click', () => showInViewer(currentSlideIndex + 1));
+        document.getElementById('viewer-in').addEventListener('click', () => setZoom(viewerZoom + 0.5));
+        document.getElementById('viewer-out').addEventListener('click', () => setZoom(viewerZoom - 0.5));
+        document.getElementById('viewer-zoom').addEventListener('click', () => setZoom(1));
+
+        // Pantalla completa (iPhone no la permite: allí se oculta el botón)
+        if (!document.fullscreenEnabled) viewerFull.style.display = 'none';
+        viewerFull.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen());
+        document.addEventListener('fullscreenchange', () => {
+            viewerFull.innerHTML = `<i class="fas fa-${document.fullscreenElement ? 'compress' : 'expand'}"></i>`;
+        });
+        new ResizeObserver(() => { if (viewerOpen()) setZoom(viewerZoom); }).observe(viewerStage);
+
+        // Rueda para acercar, arrastre para recorrer, toque para ampliar y deslizamiento para cambiar
+        viewerStage.addEventListener('wheel', e => {
+            e.preventDefault();
+            setZoom(viewerZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY);
+        }, { passive: false });
+
+        let drag = null;
+        viewerStage.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            drag = { x: e.clientX, y: e.clientY, left: viewerStage.scrollLeft, top: viewerStage.scrollTop, moved: false };
+        });
+        window.addEventListener('pointermove', e => {
+            if (!drag) return;
+            if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+            // Con el dedo, el navegador ya desplaza la imagen ampliada
+            if (e.pointerType === 'mouse' && drag.moved && viewerZoom > 1) {
+                viewerStage.classList.add('dragging');
+                viewerStage.scrollLeft = drag.left - (e.clientX - drag.x);
+                viewerStage.scrollTop = drag.top - (e.clientY - drag.y);
+            }
+        });
+        window.addEventListener('pointerup', e => {
+            if (!drag) return;
+            const { x, y, moved } = drag;
+            drag = null;
+            viewerStage.classList.remove('dragging');
+            if (!moved) {
+                if (e.target === viewerImg) setZoom(viewerZoom > 1 ? 1 : 2, e.clientX, e.clientY);
+                return;
+            }
+            const dx = e.clientX - x;
+            if (viewerZoom === 1 && totalSlides > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y)) {
+                showInViewer(currentSlideIndex + (dx < 0 ? 1 : -1));
+            }
+        });
+        window.addEventListener('pointercancel', () => { drag = null; viewerStage.classList.remove('dragging'); });
 
         function closeModal() {
             modal.classList.remove('active');
@@ -2396,10 +2612,18 @@
 
         document.addEventListener('keydown', e => {
             if (!modal.classList.contains('active')) return;
-            if (e.key === 'Escape') return lightbox.classList.contains('active') ? closeLightbox() : closeModal();
+            if (e.key === 'Escape') return viewerOpen() ? closeViewer() : closeModal();
+            if (viewerOpen()) {
+                if (e.key === '+' || e.key === '=') setZoom(viewerZoom + 0.5);
+                if (e.key === '-') setZoom(viewerZoom - 0.5);
+                if (e.key === '0') setZoom(1);
+            }
             if (!document.getElementById('carouselTrack')) return;
-            if (e.key === 'ArrowLeft') { e.preventDefault(); stepGallery(-1); }
-            if (e.key === 'ArrowRight') { e.preventDefault(); stepGallery(1); }
+            const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            if (viewerOpen()) showInViewer(currentSlideIndex + step);
+            else moveSlide(step);
         });
 
         // Efecto de escritura: el nombre ocupa su sitio desde el inicio y no mueve la página
