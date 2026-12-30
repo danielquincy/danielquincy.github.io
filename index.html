@@ -36,6 +36,7 @@
             --font-main: 'Outfit', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
             
+            --timeline-line: rgba(255, 255, 255, 0.18);
             --btn-text-color: #000;
             --border-radius: 12px;
 
@@ -62,6 +63,7 @@
             
             --success: #00c853;
             --warning: #ff9100;
+            --timeline-line: rgba(0, 0, 0, 0.18);
             --btn-text-color: #fff;
 
             /* Variables específicas del Modal en Claro */
@@ -340,32 +342,51 @@
         
         .about-text strong { color: var(--text-white); }
 
-        /* --- TECH GRID --- */
-        .tech-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .tech-card {
+        /* --- TECNOLOGÍAS POR ÁREA --- */
+        .tech-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1.5rem; }
+        .tech-group {
+            padding: 1.5rem;
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
             border-radius: var(--border-radius);
-            padding: 1.5rem 1rem;
-            text-align: center;
+        }
+        .tech-group h3 { margin-bottom: 1rem; font-size: 1.15rem; color: var(--text-white); }
+        .tech-group ul { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; }
+        .tech-group li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.9rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
             font-family: var(--font-mono);
             font-size: 0.9rem;
-            color: var(--text-secondary);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            backdrop-filter: blur(10px);
         }
+        .tech-group li i { width: 1.3em; text-align: center; font-size: 1.15rem; color: var(--text-primary); }
 
-        .tech-card:hover {
-            border-color: var(--text-primary);
-            color: var(--text-primary);
-            transform: translateY(-5px) scale(1.05);
-            box-shadow: 0 5px 15px rgba(0, 243, 255, 0.15);
+        /* --- LÍNEA DE TIEMPO --- */
+        .timeline { list-style: none; max-width: 900px; }
+        .job { position: relative; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4.5rem; padding-bottom: 3rem; }
+        .job:last-child { padding-bottom: 0; }
+        /* Línea entre puestos y punto de cada uno */
+        .job::before { content: ''; position: absolute; left: 165px; top: 0.9rem; bottom: -0.9rem; width: 2px; background: var(--timeline-line); }
+        .job:last-child::before { display: none; }
+        .job::after {
+            content: '';
+            position: absolute;
+            left: 158px;
+            top: 0.45rem;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--text-primary);
+            border-radius: 50%;
+            background: var(--bg-color);
         }
+        .job.current::after { background: var(--text-primary); }
+        .job-period { text-align: right; font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.8rem; color: var(--text-primary); }
+        .job h3 { font-size: 1.35rem; line-height: 1.8rem; color: var(--text-white); }
+        .job-company { font-weight: 600; margin-bottom: 0.8rem; }
+        .job-desc { max-width: 68ch; margin-bottom: 1rem; }
 
         /* --- PROJECT CARDS --- */
         .projects-grid {
@@ -825,6 +846,10 @@
             .profile-pic-placeholder { width: 150px; }
             .controls-container { flex-direction: row; }
             .stats { grid-auto-flow: column; }
+            .job { grid-template-columns: minmax(0, 1fr); gap: 0; padding-left: 2.2rem; }
+            .job::before { left: 7px; }
+            .job::after { left: 0; }
+            .job-period { text-align: left; }
             .contact-container { padding: 1.5rem; }
             .section-title { font-size: 2rem; }
             .about-container { flex-direction: column; align-items: flex-start; gap: 2rem; }
@@ -1210,10 +1235,10 @@
             <ul class="nav-menu">
                 <li class="nav-item"><a href="#home"><span class="nav-icon">01.</span><span id="nav-home">Inicio</span></a></li>
                 <li class="nav-item"><a href="#about"><span class="nav-icon">02.</span><span id="nav-about">Acerca de mí</span></a></li>
-                <li class="nav-item"><a href="#academic"><span class="nav-icon">03.</span><span id="nav-academic">Académico</span></a></li>
+                <li class="nav-item"><a href="#projects"><span class="nav-icon">03.</span><span id="nav-projects">Proyectos</span></a></li>
                 <li class="nav-item"><a href="#experience"><span class="nav-icon">04.</span><span id="nav-experience">Experiencia</span></a></li>
-                <li class="nav-item"><a href="#projects"><span class="nav-icon">05.</span><span id="nav-projects">Proyectos</span></a></li>
-                <li class="nav-item"><a href="#tech"><span class="nav-icon">06.</span><span id="nav-tech">Tecnologías</span></a></li>
+                <li class="nav-item"><a href="#tech"><span class="nav-icon">05.</span><span id="nav-tech">Tecnologías</span></a></li>
+                <li class="nav-item"><a href="#academic"><span class="nav-icon">06.</span><span id="nav-academic">Académico</span></a></li>
                 <li class="nav-item"><a href="#conferences"><span class="nav-icon">07.</span><span id="nav-conferences">Conferencias</span></a></li>
                 <li class="nav-item"><a href="#contact"><span class="nav-icon">08.</span><span id="nav-contact">Contacto</span></a></li>
             </ul>
@@ -1264,26 +1289,6 @@
                 </div>
             </section>
 
-             <!-- ACADÉMICA -->
-             <section id="academic">
-                <div class="section-header">
-                    <h2 class="section-title" id="title-academic">Académico</h2>
-                </div>
-                <div class="projects-grid" id="academic-container" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
-                    <!-- JS Injected -->
-                </div>
-            </section>
-
-             <!-- EXPERIENCIA -->
-             <section id="experience">
-                <div class="section-header">
-                    <h2 class="section-title" id="title-experience">Experiencia</h2>
-                </div>
-                <div class="projects-grid" id="experience-container">
-                    <!-- JS Injected -->
-                </div>
-            </section>
-
             <!-- PROYECTOS -->
             <section id="projects">
                 <div class="section-header">
@@ -1294,28 +1299,68 @@
                 <div class="projects-grid project-list" id="projects-container"></div>
             </section>
 
+             <!-- EXPERIENCIA -->
+             <section id="experience">
+                <div class="section-header">
+                    <h2 class="section-title" id="title-experience">Experiencia</h2>
+                </div>
+                <ol class="timeline" id="experience-container">
+                    <!-- JS Injected -->
+                </ol>
+            </section>
+
             <!-- TECH -->
             <section id="tech">
                 <div class="section-header">
                     <h2 class="section-title" id="title-tech">Tecnologías</h2>
                 </div>
                 <p style="margin-bottom: 2rem;" id="tech-subtitle">Herramientas y tecnologías que utilizo en mi día a día:</p>
-                <div class="tech-grid">
-                    <div class="tech-card">Java</div>
-                    <div class="tech-card">Spring Boot</div>
-                    <div class="tech-card">Hibernate</div>
-                    <div class="tech-card">Maven</div>
-                    <div class="tech-card">Kafka</div>
-                    <div class="tech-card">AWS Lambda</div>
-                    <div class="tech-card">Docker</div>
-                    <div class="tech-card">Kubernetes</div>
-                    <div class="tech-card">PostgreSQL</div>
-                    <div class="tech-card">Python</div>
-                    <div class="tech-card">Git</div>
-                    <div class="tech-card">Linux</div>
-                    <div class="tech-card">REST API</div>
-                    <div class="tech-card">CI/CD</div>
-                    <div class="tech-card">IA</div>
+                <div class="tech-groups">
+                    <div class="tech-group">
+                        <h3 id="tech-backend">Backend</h3>
+                        <ul>
+                            <li><i class="fab fa-java" aria-hidden="true"></i>Java</li>
+                            <li><i class="fas fa-leaf" aria-hidden="true"></i>Spring Boot</li>
+                            <li><i class="fas fa-layer-group" aria-hidden="true"></i>Hibernate</li>
+                            <li><i class="fas fa-cube" aria-hidden="true"></i>Maven</li>
+                            <li><i class="fas fa-plug" aria-hidden="true"></i>REST API</li>
+                        </ul>
+                    </div>
+                    <div class="tech-group">
+                        <h3 id="tech-data">Datos y mensajería</h3>
+                        <ul>
+                            <li><i class="fas fa-database" aria-hidden="true"></i>PostgreSQL</li>
+                            <li><i class="fas fa-share-nodes" aria-hidden="true"></i>Kafka</li>
+                        </ul>
+                    </div>
+                    <div class="tech-group">
+                        <h3 id="tech-cloud">Cloud y DevOps</h3>
+                        <ul>
+                            <li><i class="fab fa-aws" aria-hidden="true"></i>AWS Lambda</li>
+                            <li><i class="fab fa-docker" aria-hidden="true"></i>Docker</li>
+                            <li><i class="fas fa-dharmachakra" aria-hidden="true"></i>Kubernetes</li>
+                            <li><i class="fas fa-infinity" aria-hidden="true"></i>CI/CD</li>
+                            <li><i class="fab fa-git-alt" aria-hidden="true"></i>Git</li>
+                            <li><i class="fab fa-linux" aria-hidden="true"></i>Linux</li>
+                        </ul>
+                    </div>
+                    <div class="tech-group">
+                        <h3 id="tech-ai">Inteligencia artificial</h3>
+                        <ul>
+                            <li><i class="fab fa-python" aria-hidden="true"></i>Python</li>
+                            <li><i class="fas fa-robot" aria-hidden="true"></i><span id="tech-ai-item">IA generativa</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+             <!-- ACADÉMICA -->
+             <section id="academic">
+                <div class="section-header">
+                    <h2 class="section-title" id="title-academic">Académico</h2>
+                </div>
+                <div class="projects-grid" id="academic-container" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                    <!-- JS Injected -->
                 </div>
             </section>
 
@@ -1509,6 +1554,10 @@
                 titleProjects: 'Proyectos',
                 titleTech: 'Tecnologías',
                 techSubtitle: 'Herramientas y tecnologías que utilizo en mi día a día:',
+                techData: 'Datos y mensajería',
+                techCloud: 'Cloud y DevOps',
+                techAi: 'Inteligencia artificial',
+                techAiItem: 'IA generativa',
                 titleConf: 'Conferencias',
                 titleContact: 'Contacto',
                 contactSubtitle: 'Envíame un mensaje:',
@@ -1581,6 +1630,10 @@
                 titleProjects: 'Projects',
                 titleTech: 'Technologies',
                 techSubtitle: 'Tools and technologies I use daily:',
+                techData: 'Data and messaging',
+                techCloud: 'Cloud and DevOps',
+                techAi: 'Artificial intelligence',
+                techAiItem: 'Generative AI',
                 titleConf: 'Conferences',
                 titleContact: 'Contact',
                 contactSubtitle: 'Send me a message:',
@@ -1645,6 +1698,10 @@
             document.getElementById('title-projects').textContent = t.titleProjects;
             document.getElementById('title-tech').textContent = t.titleTech;
             document.getElementById('tech-subtitle').textContent = t.techSubtitle;
+            document.getElementById('tech-data').textContent = t.techData;
+            document.getElementById('tech-cloud').textContent = t.techCloud;
+            document.getElementById('tech-ai').textContent = t.techAi;
+            document.getElementById('tech-ai-item').textContent = t.techAiItem;
             document.getElementById('title-conferences').textContent = t.titleConf;
             document.getElementById('title-contact').textContent = t.titleContact;
             document.getElementById('contact-subtitle').textContent = t.contactSubtitle;
@@ -1729,31 +1786,6 @@
 
                 // --- DATOS DE PROYECTOS (Con soporte multi-idioma) ---
         const projectsData = [
-            {
-                id: 'ms_usuario',
-                category: 'backend',
-                title: 'ms_usuario',
-                repoUrl: 'https://github.com/danielquincy/ms_usuario',
-                shortDesc: { es: 'Microservicio centralizado para gestión de identidad.', en: 'Centralized microservice for identity management.' },
-                details: {
-                    ticket: '#3042', status: 'Production',
-                    tech: ['Java Spring Boot', 'PostgreSQL', 'JWT', 'Docker'],
-                    description: { es: 'Sistema backend encargado de la autenticación y autorización segura.', en: 'Backend system responsible for secure authentication and authorization.' },
-                    features: ['CRUD Usuarios', 'BCrypt', 'JWT', 'Roles']
-                },
-                images: [
-                    { url: 'img/ms_usuario/1.jpg', caption: 'Arquitectura de Paquetes'},
-                    { url: 'img/ms_usuario/2.jpg', caption: 'Composición' },
-                    { url: 'img/ms_usuario/3.jpg', caption: 'GetAll' },
-                    { url: 'img/ms_usuario/4.jpg', caption: 'GetById' },
-                    { url: 'img/ms_usuario/5.jpg', caption: 'Patch' },
-                    { url: 'img/ms_usuario/6.jpg', caption: 'Patch' },
-                    { url: 'img/ms_usuario/7.jpg', caption: 'Post' },
-                    { url: 'img/ms_usuario/8.jpg', caption: 'Post' },
-                    { url: 'img/ms_usuario/9.jpg', caption: 'Put' },
-                    { url: 'img/ms_usuario/10.jpg', caption: 'Put' }
-                ]
-            },
             {
                 id: 'monitoreo',
                 category: 'backend',
@@ -1874,33 +1906,6 @@
                 ]
             },
             {
-                id: 'dashboard_nicaragua',
-                category: 'ai',
-                title: 'Dashboard Nicaraguan Economic',
-                repoUrl: 'https://github.com/danielquincy/nicaraguan-economic-transformation',
-                shortDesc: { es: 'Análisis de transformación económica estratégica.', en: 'Strategic economic transformation analysis.' },
-                details: {
-                    ticket: '#AI-001', status: 'Prototype',
-                    tech: ['Python', 'Pandas', 'Plotly', 'Streamlit'],
-                    description: { es: 'Dashboard interactivo para visualizar y proyectar la transformación económica de Nicaragua hacia 2026.', en: 'Interactive dashboard to visualize and project Nicaragua economic transformation towards 2026.' },
-                    features: {
-                        es: ['Visualización de Datos', 'Proyecciones 2026', 'Reportes Interactivos'],
-                        en: ['Data Visualization', '2026 Projections', 'Interactive Reports']
-                }
-                },
-                images: [
-                 { url: 'img/ia/dashboard/1.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/2.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/3.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/4.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/5.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/6.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/7.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/8.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/9.png', caption: 'Dashboard Preview' }, 
-                 { url: 'img/ia/dashboard/10.png', caption: 'Dashboard Preview'}]
-            },
-            {
                 id: 'kpi_calculator',
                 category: 'ai',
                 title: 'Calculadora KPI con Reporte PDF',
@@ -1944,29 +1949,6 @@
                  { url: 'img/ia/calculadora-prestamos/5.jpg', caption: 'Calculadora de Préstamos' } 
                 ]
             }, 
-            {
-                id: 'web_redesign_ocr',
-                category: 'ai',
-                title: 'Rediseño Web desde PDF',
-                repoUrl: 'https://github.com/danielquincy/redisenio-web',
-                shortDesc: { es: 'Generación de código a partir de mockups PDF.', en: 'Code generation from PDF mockups.' },
-                details: {
-                    ticket: '#AI-005', status: 'Proof of Concept',
-                    tech: ['OCR', 'Computer Vision', 'HTML/CSS Gen'],
-                    description: { es: 'Pipeline que extrae estructura visual de PDFs para generar esqueletos web.', en: 'Pipeline that extracts visual structure from PDFs to generate web skeletons.' },
-                    features: {
-                        es: ['Extracción OCR', 'Auto-Layout', 'Conversión a HTML'],
-                        en: ['OCR Extraction', 'Auto-Layout', 'HTML Conversion']
-                    }
-                },
-                images: [
-                        { url: 'img/ia/redisenio-web/1.jpg', caption: 'Rediseño de Web a partir de un PDF' },
-                        { url: 'img/ia/redisenio-web/2.jpg', caption: 'Rediseño de Web a partir de un PDF' },
-                        { url: 'img/ia/redisenio-web/3.jpg', caption: 'Rediseño de Web a partir de un PDF' },
-                        { url: 'img/ia/redisenio-web/4.jpg', caption: 'Rediseño de Web a partir de un PDF' },
-                        { url: 'img/ia/redisenio-web/5.jpg', caption: 'Rediseño de Web a partir de un PDF' }
-                ]
-            } 
         ];        
             
         // --- DATOS EXPERIENCIA (Multi-idioma) ---
@@ -1975,11 +1957,10 @@
                 id: 'job1',
                 category: 'experience',
                 title: 'Java Developer',
+                company: { es: 'Instituto Nicaragüense de Seguridad Social (INSS)', en: 'Nicaraguan Social Security Institute (INSS)' },
+                period: { es: '2020 - Presente', en: '2020 - Present' },
+                current: true,
                 repoUrl: '#',
-                shortDesc: { 
-                            es:'Instituto Nicaragüense de Seguridad Social | 2020 - Presente', 
-                            en:'Nicaraguan Social Security Institute | 2020 - Present'
-                            },
                 details: {
                     ticket: 'Employee', status: 'Active',
                     tech: ['Java','Hibernate', 'Spring Boot', 'Javascript', 'PostgreSQL','Docker', 'Kubernetes'], 
@@ -2009,11 +1990,39 @@
                 ]               
             },
             {
+                id: 'dklar',
+                category: 'experience',
+                title: { es: 'Co-Fundador y Consultor de Soluciones Digitales', en: 'Co-Founder and Digital Solutions Consultant' },
+                company: { es: 'DKLAR Estudio, start-up propia', en: 'DKLAR Estudio, my own start-up' },
+                period: { es: '2020 - Presente', en: '2020 - Present' },
+                current: true,
+                repoUrl: '#',
+                details: {
+                    ticket: 'Founder', status: 'Active',
+                    tech: ['WordPress', 'Hosting', 'DNS', 'SSL', { es: 'SEO técnico', en: 'Technical SEO' }],
+                    description: {
+                        es: 'Dirijo una firma de servicios digitales para pymes y profesionales: presencia web, identidad corporativa y comercio electrónico. Me encargo de la arquitectura, el despliegue y la administración de los entornos web, y de convertir lo que necesita cada cliente en soluciones técnicas.',
+                        en: 'I run a digital services firm for small businesses and professionals: web presence, corporate identity and e-commerce. I handle the architecture, deployment and administration of the web environments, and turn what each client needs into technical solutions.'
+                    },
+                    features: {
+                        es: ['Empresa: DKLAR Estudio', 'Rol: Co-Fundador y Consultor', 'Período: Enero 2020 - Presente'],
+                        en: ['Company: DKLAR Estudio', 'Role: Co-Founder and Consultant', 'Period: January 2020 - Present']
+                    }
+                },
+                aptitudes: [
+                    { name: 'Gestión de Proyectos', icon: 'fas fa-tasks' },
+                    { name: 'Consultoría Tecnológica', icon: 'fas fa-comments' },
+                    { name: 'Infraestructura Web', icon: 'fas fa-server' },
+                    { name: 'Comercio Electrónico', icon: 'fas fa-store' }
+                ]
+            },
+            {
                 id: 'job2',
                 category: 'experience',
-                title: 'Consultor MTH',
+                title: { es: 'Consultor MTH', en: 'MTH Consultant' },
+                company: 'Op-Tech Outsourcing Partners',
+                period: '2016 - 2019',
                 repoUrl: '#',            
-                shortDesc: 'Op-Tech Outsourcing Partners | 2016 - 2019', 
                 details: {
                     ticket: 'Employee', status: 'Completed',
                     tech: ['Linux','RedHat', 'Oracle DB 12 c', 'MTH', 'AltamirA'], 
@@ -2046,9 +2055,10 @@
             {
                 id: 'job3',
                 category: 'experience',
-                title: 'Soporte Técnico',
+                title: { es: 'Soporte Técnico', en: 'Technical Support' },
+                company: 'YOTA Nicaragua',
+                period: '2015',
                 repoUrl: '#',
-                shortDesc: 'YOTA Nicaragua | 2015',
                 details: {
                     ticket: 'Employee', status: 'Completed',
                     tech: ['Linux','Windows', 'Soporte Técnico'], 
@@ -2164,7 +2174,8 @@
         function renderFilters() {
             filtersContainer.setAttribute('aria-label', staticTranslations[currentLang].filterLabel);
             filtersContainer.innerHTML = '';
-            projectFilters.forEach(filter => {
+            // Un filtro con un solo proyecto no ayuda a elegir
+            projectFilters.filter(filter => projectsData.filter(filter.match).length > 1).forEach(filter => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'filter-btn';
@@ -2196,7 +2207,6 @@
         }
 
         function renderProjects() {
-            experienceContainer.innerHTML = '';
             conferencesContainer.innerHTML = '';
             academicContainer.innerHTML = '';
 
@@ -2205,7 +2215,7 @@
             renderStats();
 
             // Experiencia
-            experienceData.forEach(job => experienceContainer.appendChild(createCard(job)));
+            experienceContainer.replaceChildren(...experienceData.map(createJob));
 
             // Conferencias
             conferencesData.forEach(conf => conferencesContainer.appendChild(createCard(conf)));
@@ -2228,6 +2238,25 @@
                 return content[currentLang] || content['es'];
             }
             return content;
+        }
+
+        // Puesto en la línea de tiempo
+        function createJob(job) {
+            const t = staticTranslations[currentLang];
+            const li = document.createElement('li');
+            li.className = job.current ? 'job current' : 'job';
+            li.innerHTML = `
+                <p class="job-period">${getText(job.period)}</p>
+                <div class="job-body">
+                    <h3>${getText(job.title)}</h3>
+                    <p class="job-company">${getText(job.company)}</p>
+                    <p class="job-desc">${getText(job.details.description)}</p>
+                    <div class="card-tags">${job.details.tech.map(name => `<span>${getText(name)}</span>`).join('')}</div>
+                    <button class="btn-details" aria-label="${t.btnSkills}: ${getText(job.title)}">${t.btnSkills}</button>
+                </div>
+            `;
+            li.querySelector('button').addEventListener('click', () => openModal(job));
+            return li;
         }
 
         function createCard(item) {
@@ -2257,14 +2286,12 @@
 
             let icon = '<i class="fas fa-terminal"></i>';
             if (item.category === 'conference') icon = '<i class="fas fa-microphone"></i>';
-            if (item.category === 'experience') icon = '<i class="fas fa-briefcase"></i>';
             if (item.category === 'ai') icon = '<i class="fas fa-brain"></i>';
 
             let btnText = t.btnDetails;
             if (item.category === 'conference') btnText = t.btnInfo;
-            if (item.category === 'experience') btnText = t.btnSkills;
 
-            // Proyectos y conferencias llevan captura; la experiencia conserva el icono
+            // Si no hay capturas, la tarjeta muestra un icono
             const hasCover = item.images && item.images.length > 0;
             const featured = featuredIds.includes(item.id);
             const media = hasCover
@@ -2297,7 +2324,7 @@
             if (item.category === 'ai') pathType = 'ai_solutions';
             if (item.category === 'academic') pathType = 'certificates';
             
-            modalFilename.innerText = `root@server:~/${pathType}/${item.title}`;
+            modalFilename.innerText = `root@server:~/${pathType}/${getText(item.title)}`;
             
             // Botón GitHub/Repo
             if ( item.category === 'conference' || item.category === 'experience') {
@@ -2350,7 +2377,7 @@
                     </div>
                  `;
             } else {
-                let techStackHtml = item.details.tech.map(t => `<span style="background:rgba(0, 243, 255, 0.1); border:1px solid rgba(0, 243, 255, 0.3); padding:4px 8px; margin-right:5px; border-radius:4px; font-size:0.8rem; color: var(--text-primary); display:inline-block; margin-bottom:5px;">${t}</span>`).join('');
+                let techStackHtml = item.details.tech.map(t => `<span style="background:rgba(0, 243, 255, 0.1); border:1px solid rgba(0, 243, 255, 0.3); padding:4px 8px; margin-right:5px; border-radius:4px; font-size:0.8rem; color: var(--text-primary); display:inline-block; margin-bottom:5px;">${getText(t)}</span>`).join('');
                 
                 // Usamos getList para obtener la lista correcta de features según el idioma
                 let featuresList = getList(item.details.features);
