@@ -1990,6 +1990,33 @@
                 ]               
             },
             {
+                id: 'dklar',
+                category: 'experience',
+                title: { es: 'Co-Fundador y Consultor de Soluciones Digitales', en: 'Co-Founder and Digital Solutions Consultant' },
+                company: { es: 'DKLAR Estudio, start-up propia', en: 'DKLAR Estudio, my own start-up' },
+                period: { es: '2020 - Presente', en: '2020 - Present' },
+                current: true,
+                repoUrl: '#',
+                details: {
+                    ticket: 'Founder', status: 'Active',
+                    tech: ['WordPress', 'Hosting', 'DNS', 'SSL', { es: 'SEO técnico', en: 'Technical SEO' }],
+                    description: {
+                        es: 'Dirijo una firma de servicios digitales para pymes y profesionales: presencia web, identidad corporativa y comercio electrónico. Me encargo de la arquitectura, el despliegue y la administración de los entornos web, y de convertir lo que necesita cada cliente en soluciones técnicas.',
+                        en: 'I run a digital services firm for small businesses and professionals: web presence, corporate identity and e-commerce. I handle the architecture, deployment and administration of the web environments, and turn what each client needs into technical solutions.'
+                    },
+                    features: {
+                        es: ['Empresa: DKLAR Estudio', 'Rol: Co-Fundador y Consultor', 'Período: Enero 2020 - Presente'],
+                        en: ['Company: DKLAR Estudio', 'Role: Co-Founder and Consultant', 'Period: January 2020 - Present']
+                    }
+                },
+                aptitudes: [
+                    { name: 'Gestión de Proyectos', icon: 'fas fa-tasks' },
+                    { name: 'Consultoría Tecnológica', icon: 'fas fa-comments' },
+                    { name: 'Infraestructura Web', icon: 'fas fa-server' },
+                    { name: 'Comercio Electrónico', icon: 'fas fa-store' }
+                ]
+            },
+            {
                 id: 'job2',
                 category: 'experience',
                 title: { es: 'Consultor MTH', en: 'MTH Consultant' },
@@ -2224,7 +2251,7 @@
                     <h3>${getText(job.title)}</h3>
                     <p class="job-company">${getText(job.company)}</p>
                     <p class="job-desc">${getText(job.details.description)}</p>
-                    <div class="card-tags">${job.details.tech.map(name => `<span>${name}</span>`).join('')}</div>
+                    <div class="card-tags">${job.details.tech.map(name => `<span>${getText(name)}</span>`).join('')}</div>
                     <button class="btn-details" aria-label="${t.btnSkills}: ${getText(job.title)}">${t.btnSkills}</button>
                 </div>
             `;
@@ -2350,7 +2377,7 @@
                     </div>
                  `;
             } else {
-                let techStackHtml = item.details.tech.map(t => `<span style="background:rgba(0, 243, 255, 0.1); border:1px solid rgba(0, 243, 255, 0.3); padding:4px 8px; margin-right:5px; border-radius:4px; font-size:0.8rem; color: var(--text-primary); display:inline-block; margin-bottom:5px;">${t}</span>`).join('');
+                let techStackHtml = item.details.tech.map(t => `<span style="background:rgba(0, 243, 255, 0.1); border:1px solid rgba(0, 243, 255, 0.3); padding:4px 8px; margin-right:5px; border-radius:4px; font-size:0.8rem; color: var(--text-primary); display:inline-block; margin-bottom:5px;">${getText(t)}</span>`).join('');
                 
                 // Usamos getList para obtener la lista correcta de features según el idioma
                 let featuresList = getList(item.details.features);
