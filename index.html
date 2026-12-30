@@ -673,6 +673,7 @@
             font-family: var(--font-mono);
             font-size: 0.9rem;
             color: var(--text-secondary);
+            min-width: 0; overflow-wrap: anywhere;
         }
 
         .modal-close-btn {
@@ -1595,6 +1596,30 @@
                 ]
             },
             // --- AI SOLUTIONS ---
+            {
+                id: 'assurance_agentic',
+                category: 'ai',
+                title: 'AssuranceAgentic',
+                repoUrl: 'https://github.com/danielquincy/AssurranceAgentic',
+                shortDesc: { es: 'Asistente de IA sobre normativa de seguridad social, con citas a la ley.', en: 'AI assistant for social security regulations, with citations to the law.' },
+                details: {
+                    ticket: '#AI-006', status: 'Active',
+                    tech: ['Java 17', 'Spring Boot 3.5', 'Spring AI', 'WebFlux', 'Ollama', 'PostgreSQL + pgvector', 'Angular 21', 'Docker'],
+                    description: { es: 'Asistente que responde preguntas sobre la normativa de seguridad social y cita el archivo, la página y el artículo de cada respuesta. El modelo corre en local con Ollama, sin depender de APIs externas, y el documento original se consulta en la misma aplicación.', en: 'Assistant that answers questions about social security regulations and cites the file, page and article behind each answer. The model runs locally on Ollama, with no external APIs, and the original document can be read in the same application.' },
+                    features: {
+                        es: ['Chat en streaming con citas', 'Búsqueda híbrida (embeddings + BM25)', 'Agente con herramientas', 'Visor de documentos originales', 'Métricas con Actuator y Prometheus'],
+                        en: ['Streaming chat with citations', 'Hybrid search (embeddings + BM25)', 'Tool-calling agent', 'Original document viewer', 'Actuator and Prometheus metrics']
+                    }
+                },
+                images: [
+                    { url: 'img/ia/AssuranceAgentic/1.jpg', caption: 'Inicio' },
+                    { url: 'img/ia/AssuranceAgentic/2.jpg', caption: 'Respuesta con citas a la norma' },
+                    { url: 'img/ia/AssuranceAgentic/3.jpg', caption: 'Visor del documento original' },
+                    { url: 'img/ia/AssuranceAgentic/4.jpg', caption: 'Catálogo de normativa' },
+                    { url: 'img/ia/AssuranceAgentic/5.jpg', caption: 'Leyes disponibles' },
+                    { url: 'img/ia/AssuranceAgentic/6.jpg', caption: 'Pregunta ajena a la normativa' }
+                ]
+            },
             {
                 id: 'dashboard_nicaragua',
                 category: 'ai',
