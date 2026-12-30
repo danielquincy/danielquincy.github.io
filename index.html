@@ -224,14 +224,43 @@
         }
 
         /* --- HERO SECTION --- */
-        #home {
-            text-align: center;
-            padding-top: 0;
-            background: radial-gradient(circle at center, rgba(0, 243, 255, 0.03) 0%, transparent 70%);
+        #home { background: radial-gradient(circle at center, rgba(0, 243, 255, 0.03) 0%, transparent 70%); }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 4rem;
+            max-width: 1100px;
         }
+        .hero-prompt { font-family: var(--font-mono); color: var(--text-secondary); margin-bottom: 0.5rem; }
+        .hero-lead { font-size: 1.25rem; max-width: 34ch; margin-bottom: 2.5rem; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+
+        .hero-btn, .hero-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 0 1.4rem;
+            border: 1px solid var(--text-primary);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-decoration: none;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .hero-btn.primary { background: var(--text-primary); color: var(--btn-text-color); }
+        .hero-icon { width: 48px; padding: 0; font-size: 1.2rem; border-color: var(--glass-border); }
+        .hero-btn:hover, .hero-icon:hover { transform: translateY(-2px); }
+        .hero-btn:not(.primary):hover, .hero-icon:hover { background: rgba(0, 243, 255, 0.1); }
+
+        .untyped { visibility: hidden; }
 
         h1 {
-            font-size: 4rem;
+            font-size: clamp(2.6rem, 5vw, 4rem);
+            line-height: 1.1;
             color: var(--text-white);
             margin-bottom: 0.5rem;
             font-weight: 800;
@@ -244,7 +273,7 @@
             font-size: 1.2rem;
             letter-spacing: 2px;
             text-transform: uppercase;
-            margin-bottom: 3rem;
+            margin-bottom: 1.2rem;
             text-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
         }
 
@@ -254,7 +283,7 @@
             height: 1em;
             background-color: var(--text-primary);
             animation: blink 1s infinite;
-            margin-left: 5px;
+            margin-right: -3px;
             vertical-align: text-bottom;
         }
 
@@ -286,13 +315,19 @@
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
         .profile-pic-placeholder {
-            width: 220px;
-            height: 220px;
+            width: clamp(200px, 22vw, 300px);
+            aspect-ratio: 1;
             border-radius: 50%;
             overflow: hidden;
-            border: 4px solid var(--card-bg);
             box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
         }
+
+        .profile-pic-container { justify-self: center; }
+        .profile-pic-placeholder img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .stats { display: grid; gap: 2rem; flex: 0 0 auto; }
+        .stat { border-left: 3px solid var(--text-primary); padding-left: 1.2rem; }
+        .stat strong { display: block; font-size: 3rem; line-height: 1; color: var(--text-white); }
 
         .about-text p {
             font-size: 1.15rem;
@@ -333,26 +368,9 @@
         /* --- PROJECT CARDS --- */
         .projects-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: 2rem;
             margin-bottom: 3rem;
-        }
-
-        .category-subheader {
-            font-family: var(--font-mono);
-            color: var(--accent);
-            font-size: 1rem;
-            margin: 2rem 0 1rem 0;
-            display: flex;
-            align-items: center;
-        }
-        
-        .category-subheader::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--glass-border);
-            margin-left: 1rem;
         }
 
         .project-card {
@@ -386,6 +404,81 @@
 
         .project-card:hover::before { height: 100%; }
         
+        /* Tarjetas con captura */
+        .project-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.5rem; }
+        #conferences-container { grid-template-columns: minmax(0, 460px); }
+        .has-media { padding: 0 1.4rem 1.4rem; }
+        .card-media {
+            position: relative;
+            margin: 0 -1.4rem 1.2rem;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1;
+        }
+        .card-media img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform 0.5s ease; }
+        .project-card:hover .card-media img { transform: scale(1.05); }
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 2px 10px;
+            border-radius: 50px;
+            background: var(--text-primary);
+            color: var(--btn-text-color);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.2rem; position: relative; z-index: 1; }
+        .card-tags span {
+            padding: 2px 8px;
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+        .has-media .card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex-grow: 0; margin-bottom: 1rem; }
+        .has-media .btn-details { margin-top: auto; }
+
+        /* Filtros de proyectos */
+        .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
+        .filter-btn {
+            min-height: 40px;
+            padding: 0 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            background: var(--glass-bg);
+            color: var(--text-secondary);
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+        .filter-btn span { opacity: 0.7; font-size: 0.85em; }
+        .filter-btn:hover { border-color: var(--text-primary); color: var(--text-primary); }
+        .filter-btn[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--btn-text-color); }
+
+        .nav-item a[aria-current] { color: var(--text-primary); background: rgba(0, 243, 255, 0.08); }
+        :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+
+        .terminal-dots { display: flex; gap: 8px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        /* Movimiento (solo si la persona no pidió reducirlo) */
+        @media (prefers-reduced-motion: no-preference) {
+            .project-list .project-card { animation: cardIn 0.35s ease backwards; }
+            .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+            .reveal.visible { opacity: 1; transform: none; }
+        }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+
         /* ESTILOS ESPECÍFICOS PARA MINI TARJETAS ACADÉMICAS */
         .academic-card {
             background: var(--glass-bg);
@@ -397,6 +490,8 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
+            text-align: left;
+            font: inherit;
             backdrop-filter: blur(8px);
             position: relative;
         }
@@ -681,6 +776,11 @@
             font-family: var(--font-mono);
             cursor: pointer;
             transition: 0.3s;
+            background: none;
+            border: 0;
+            font-size: 1rem;
+            width: 36px;
+            height: 36px;
         }
         .modal-close-btn:hover { color: var(--warning); }
 
@@ -716,9 +816,16 @@
             .mobile-menu-btn { display: flex; }
             .nav-menu { flex-direction: column; justify-content: flex-start; flex-wrap: nowrap; }
             .main-content-area { margin-left: 0; width: 100%; }
-            h1 { font-size: 2.5rem; }
+            section { padding: 5rem 1.25rem; min-height: 0; }
+            #home { min-height: 90vh; padding-top: 6.5rem; }
+            .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+            .hero .profile-pic-container { order: -1; justify-self: start; }
+            .profile-pic-placeholder { width: 150px; }
+            .controls-container { flex-direction: row; }
+            .stats { grid-auto-flow: column; }
+            .contact-container { padding: 1.5rem; }
             .section-title { font-size: 2rem; }
-            .about-container { flex-direction: column; text-align: center; }
+            .about-container { flex-direction: column; align-items: flex-start; gap: 2rem; }
             
             /* MODAL RESPONSIVE MEJORADO (SOLUCIÓN ANCHO) */
             .modal-content { 
@@ -732,6 +839,10 @@
                 padding: 1.5rem; 
                 gap: 1.5rem;
             }
+            .gallery-section { order: -1; min-width: 0; }
+            .modal-body .gallery-section h3 { margin-top: 0; }
+            .modal-body .carousel-zoom { height: 32vh; }
+            .terminal-dots { display: none; }
         }
 
         /* REGLAS EXTRA PARA MÓVILES PEQUEÑOS */
@@ -741,9 +852,6 @@
             }
             .modal-content {
                 width: 90%; /* Un poco más de espacio en pantallas muy pequeñas */
-            }
-            .carousel-img {
-                max-height: 250px; 
             }
             .action-buttons {
                 flex-direction: column; 
@@ -775,44 +883,62 @@
 
         .carousel-track {
             display: flex;
-            transition: transform 0.5s ease-in-out;
-            width: 100%;
-        }
-
-        .carousel-slide {
-            /* Cambio CLAVE: flex-shrink 0 y width 100% para evitar deformación */            
-            flex: 0 0 100%; 
-            width: 100%;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
-            background: #000;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+        }
+        .carousel-track::-webkit-scrollbar { display: none; }
+
+        .carousel-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+
+        .carousel-zoom {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: min(45vh, 340px);
+            padding: 0;
+            border: 0;
+            background: none;
+            cursor: zoom-in;
         }
 
-        .carousel-img {    
-            /* SOLUCIÓN DEFORMACIÓN VERTICAL */
-            width: auto;           /* Antes 100%, ahora auto para respetar ratio */
-            max-width: 100%;       /* Nunca exceder el ancho del contenedor */
-            height: auto;          
+        .carousel-img {
             display: block;
-            object-fit: contain;   /* Ajuste seguro */
-            max-height: 55vh;      /* Altura responsiva (55% del viewport) en vez de px fijos */
-            margin: 0 auto;        /* Centrado horizontal */
-            background: transparent;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .carousel-caption {
-            width: 100%;
-            padding: 8px;
-            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 8px 2px;
             font-family: var(--font-mono);
             font-size: 0.8rem;
-            background: rgba(0,0,0,0.7);
-            color: #ccc;
-            border-top: 1px solid rgba(255,255,255,0.1);
+            color: var(--modal-text);
         }
+        #carouselCount { white-space: nowrap; }
+
+        /* --- IMAGEN AMPLIADA --- */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 4000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            padding: 3.5rem 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.94);
+            cursor: zoom-out;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 100%; min-height: 0; flex: 0 1 auto; object-fit: contain; }
+        .lightbox p { color: #ccc; font-family: var(--font-mono); font-size: 0.85rem; text-align: center; }
+        .lightbox .modal-close-btn { position: absolute; top: 12px; right: 12px; color: #fff; }
 
         .carousel-btn {
             position: absolute;
@@ -836,27 +962,6 @@
 
         .carousel-btn.prev { left: 10px; }
         .carousel-btn.next { right: 10px; }
-
-        .carousel-indicators {
-            display: flex;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 8px;
-        }
-
-        .carousel-dot {
-            width: 6px;
-            height: 6px;
-            background: var(--glass-border);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-
-        .carousel-dot.active {
-            background: var(--text-primary);
-            box-shadow: 0 0 5px var(--text-primary);
-        }
 
         /* --- ESTILOS PARA LISTA DE APTITUDES (NUEVO) --- */
         .skills-container {
@@ -1042,12 +1147,24 @@
             
             <!-- HERO -->
             <section id="home">
-                <h1>root@dev:~$ <span id="typing-text"></span><span class="cursor"></span></h1>
-                <p class="role-text">// Backend Developer</p>
-                <div style="margin-top: 3rem;">
-                    <a href="#projects" class="contact-btn" id="hero-btn" style="display:inline-block; width:auto; text-decoration:none; box-shadow: 0 0 20px rgba(112, 0, 255, 0.4); background: linear-gradient(90deg, #7000ff, #00f3ff);">
-                        EXPLORAR PROYECTOS
-                    </a>
+                <div class="hero">
+                    <div class="hero-text">
+                        <p class="hero-prompt">root@dev:~$ whoami</p>
+                        <h1 id="hero-name" aria-label="Daniel Prado Amoretty"><span id="typing-text" aria-hidden="true">Daniel Prado Amoretty</span></h1>
+                        <p class="role-text">// Backend Developer</p>
+                        <p class="hero-lead" id="hero-lead">Construyo microservicios y APIs con Java y Spring Boot, y los conecto con soluciones de IA.</p>
+                        <div class="hero-actions">
+                            <a href="#projects" class="hero-btn primary" id="hero-btn">EXPLORAR PROYECTOS</a>
+                            <a href="#contact" class="hero-btn" id="hero-contact-btn">CONTACTO</a>
+                            <a href="https://github.com/danielquincy" class="hero-icon" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                            <a href="https://www.linkedin.com/in/danielpamoretty" class="hero-icon" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                    <div class="profile-pic-container">
+                        <div class="profile-pic-placeholder">
+                            <img src="img/perfil.webp" alt="Daniel Prado Amoretty" width="640" height="637">
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -1057,17 +1174,13 @@
                     <h2 class="section-title" id="title-about">Acerca de mí</h2>
                 </div>
                 <div class="about-container">
-                    <div class="profile-pic-container">
-                        <div class="profile-pic-placeholder">
-                            <img src="img/perfil.png" alt="Foto de Perfil" style="width: 100%; height: 100%; object-fit: cover;">
-                        </div>
-                    </div>
                     <div class="about-text" id="about-text-content">
                         <p><strong>Hola, soy Daniel Prado.</strong></p>
                         <p>Soy un desarrollador apasionado por la arquitectura de software robusta y escalable. Mi especialidad es el <strong>Backend</strong>, donde disfruto diseñando microservicios, APIs RESTful y optimizando bases de datos.</p>
                         <p>Mi enfoque es crear código limpio, eficiente y seguro. Me encanta resolver problemas complejos y automatizar procesos que ahorren tiempo y recursos.</p>
                         <p style="font-family: var(--font-mono); color: var(--accent); font-size: 0.9rem;">> "Code is like humor. When you have to explain it, it’s bad."</p>
                     </div>
+                    <div class="stats" id="stats"></div>
                 </div>
             </section>
 
@@ -1097,15 +1210,8 @@
                     <h2 class="section-title" id="title-projects">Proyectos</h2>
                 </div>
 
-                <div class="category-subheader">
-                    <span>// BACKEND_SYSTEMS</span>
-                </div>
-                <div class="projects-grid" id="backend-container"></div>
-
-                <div class="category-subheader">
-                    <span>// AI_SOLUTIONS</span>
-                </div>
-                <div class="projects-grid" id="ai-container"></div>
+                <div class="filters" id="project-filters" role="group" aria-label="Filtrar proyectos"></div>
+                <div class="projects-grid project-list" id="projects-container"></div>
             </section>
 
             <!-- TECH -->
@@ -1182,15 +1288,15 @@
 
     <!-- MODAL -->
     <div class="modal-overlay" id="modal">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-filename">
             <div class="modal-header">
-                <div class="terminal-dots">
-                    <div class="dot dot-red" onclick="closeModal()"></div>
+                <div class="terminal-dots" aria-hidden="true">
+                    <div class="dot dot-red"></div>
                     <div class="dot dot-yellow"></div>
                     <div class="dot dot-green"></div>
                 </div>
                 <div class="modal-title-bar" id="modal-filename">project_details.json</div>
-                <div class="modal-close-btn" onclick="closeModal()">✕</div>
+                <button class="modal-close-btn" id="modal-close" onclick="closeModal()" aria-label="Cerrar">✕</button>
             </div>
             
             <div class="modal-body">
@@ -1207,6 +1313,15 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- IMAGEN AMPLIADA -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+        <button class="modal-close-btn" id="lightbox-close" aria-label="Cerrar">✕</button>
+        <button class="carousel-btn prev" onclick="stepGallery(-1)" aria-label="Anterior">&#10094;</button>
+        <img id="lightbox-img" alt="">
+        <button class="carousel-btn next" onclick="stepGallery(1)" aria-label="Siguiente">&#10095;</button>
+        <p id="lightbox-caption"></p>
     </div>
 
     <script>
@@ -1236,7 +1351,7 @@
         });
 
         // --- CONTROL DE IDIOMA Y TEMA ---
-        let currentLang = 'es';
+        let currentLang = localStorage.getItem('lang') === 'en' ? 'en' : 'es';
         const themeToggleBtn = document.getElementById('themeToggle');
         const langToggleBtn = document.getElementById('langToggle');
         const htmlElement = document.documentElement;
@@ -1259,7 +1374,7 @@
         // Idioma
         langToggleBtn.addEventListener('click', () => {
             currentLang = currentLang === 'es' ? 'en' : 'es';
-            langToggleBtn.innerHTML = currentLang.toUpperCase();
+            localStorage.setItem('lang', currentLang);
             updateLanguage();
         });
 
@@ -1275,6 +1390,15 @@
                 navConf: 'Conferencias',
                 navContact: 'Contacto',
                 heroBtn: 'EXPLORAR PROYECTOS',
+                heroContact: 'CONTACTO',
+                heroLead: 'Construyo microservicios y APIs con Java y Spring Boot, y los conecto con soluciones de IA.',
+                filterLabel: 'Filtrar proyectos',
+                featured: 'Destacado',
+                statProjects: 'proyectos publicados',
+                statCerts: 'certificaciones',
+                prev: 'Anterior',
+                next: 'Siguiente',
+                zoom: 'Ampliar',
                 titleAbout: 'Acerca de mí',
                 aboutText: `
                     <p><strong>Hola, soy Daniel Prado.</strong></p>
@@ -1330,6 +1454,15 @@
                 navConf: 'Conferences',
                 navContact: 'Contact',
                 heroBtn: 'EXPLORE PROJECTS',
+                heroContact: 'CONTACT',
+                heroLead: 'I build microservices and APIs with Java and Spring Boot, and connect them with AI solutions.',
+                filterLabel: 'Filter projects',
+                featured: 'Featured',
+                statProjects: 'published projects',
+                statCerts: 'certifications',
+                prev: 'Previous',
+                next: 'Next',
+                zoom: 'Enlarge',
                 titleAbout: 'About Me',
                 aboutText: `
                     <p><strong>Hi, I'm Daniel Prado.</strong></p>
@@ -1379,6 +1512,8 @@
 
         function updateLanguage() {
             const t = staticTranslations[currentLang];
+            htmlElement.lang = currentLang;
+            langToggleBtn.textContent = currentLang.toUpperCase();
             
             // Nav
             document.getElementById('nav-home').textContent = t.navHome;
@@ -1392,6 +1527,8 @@
 
             // Section Titles & Content
             document.getElementById('hero-btn').textContent = t.heroBtn;
+            document.getElementById('hero-contact-btn').textContent = t.heroContact;
+            document.getElementById('hero-lead').textContent = t.heroLead;
             document.getElementById('title-about').textContent = t.titleAbout;
             document.getElementById('about-text-content').innerHTML = t.aboutText;
             document.getElementById('title-academic').textContent = t.titleAcademic;
@@ -1421,7 +1558,7 @@
                 title: 'Generative AI Fundamentals',
                 place: 'Databricks Academy',
                 repoUrl:'https://credentials.databricks.com/dd52f97b-71bf-43b5-83bd-804e5d5f1a81#acc.gZD09COv',
-                image: 'img/certificaciones/databricks/fundamentals.png'
+                image: 'img/certificaciones/databricks/iaFundamentals.png'
             },
             {
                 id: 'cert_databricks_2',
@@ -1429,7 +1566,7 @@
                 title: 'Databricks Fundamentals',
                 place: 'Databricks Academy',
                 repoUrl:'https://credentials.databricks.com/c737b06d-de1f-46f8-9ec3-a854194cef7a#acc.MkSPxCEz',
-                image:'img/certificaciones/databricks/iaFundamentals.png'
+                image:'img/certificaciones/databricks/fundamentals.png'
             },
               {
                 id: 'cert_oracle_1',
@@ -1516,7 +1653,7 @@
                 shortDesc: { es: 'Scripts de observabilidad.', en: 'Observability scripts.' },
                 details: {
                     ticket: '#9000', status: 'Active',
-                    tech: ['Python', 'Prometheus', 'Grafana'],
+                    tech: ['Java', 'Prometheus', 'Grafana', 'Docker'],
                     description: { es: 'Solución integral para supervisar la salud de microservicios.', en: 'Integral solution to monitor microservices health.' },
                     features: ['Scraping', 'Alertas', 'Uptime']
                 },
@@ -1539,36 +1676,40 @@
                 details: {
                     ticket: '#9000', status: 'Active',
                     tech: ['Java 17', 'Spring Boot 3.5.x', 'Spring Web, Bean Validation','Spring Data JPA (Hibernate)', 'PostgreSQL', 'OpenPDF'],
-                    description: { es: 'CRM e historial clínico (HIS) para Los Pipitos: citas, agenda, pacientes, recursos, catálogos, finanzas por cita, reportes y gobierno de accesos (IAM) integrado en la misma aplicación.' },
-                     features: ['IAM', 'JWT', 'Roles','Calendario de Citas']
+                    description: { es: 'CRM e historial clínico (HIS) para Los Pipitos: citas, agenda, pacientes, recursos, catálogos, finanzas por cita, reportes y gobierno de accesos (IAM) integrado en la misma aplicación.',
+                    en: 'CRM and health record (HIS) for Los Pipitos: appointments, scheduling, patients, resources, catalogs, appointment finance, reports and access governance (IAM) integrated into the same application.' },
+                    features: {
+                        es: ['IAM', 'JWT', 'Roles', 'Calendario de citas'],
+                        en: ['IAM', 'JWT', 'Roles', 'Appointment calendar']
+                    }
                 },
                 images: [
-                    { url: 'img/HIS-PIPITO/1.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/2.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/3.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/4.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/5.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/6.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/7.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/8.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/9.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/10.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/11.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/12.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/13.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/14.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/15.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/16.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/17.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/18.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/19.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/20.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/21.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/22.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/23.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/24.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/25.jpg', caption: 'Inagen' }, 
-                    { url: 'img/HIS-PIPITO/26.jpg', caption: 'Inagen' }
+                    { url: 'img/HIS-PIPITO/1.jpg', caption: { es: 'Inicio de sesión', en: 'Sign in' } }, 
+                    { url: 'img/HIS-PIPITO/2.jpg', caption: { es: 'Portal de acceso', en: 'Access portal' } }, 
+                    { url: 'img/HIS-PIPITO/3.jpg', caption: { es: 'IAM: inicio', en: 'IAM: home' } }, 
+                    { url: 'img/HIS-PIPITO/4.jpg', caption: { es: 'IAM: pantallas', en: 'IAM: screens' } }, 
+                    { url: 'img/HIS-PIPITO/5.jpg', caption: { es: 'IAM: roles', en: 'IAM: roles' } }, 
+                    { url: 'img/HIS-PIPITO/6.jpg', caption: { es: 'IAM: usuarios', en: 'IAM: users' } }, 
+                    { url: 'img/HIS-PIPITO/7.jpg', caption: { es: 'IAM: membresías', en: 'IAM: memberships' } }, 
+                    { url: 'img/HIS-PIPITO/8.jpg', caption: { es: 'IAM: usuarios bloqueados', en: 'IAM: locked users' } }, 
+                    { url: 'img/HIS-PIPITO/9.jpg', caption: { es: 'Panel de inicio', en: 'Home dashboard' } }, 
+                    { url: 'img/HIS-PIPITO/10.jpg', caption: { es: 'Agenda mensual', en: 'Monthly schedule' } }, 
+                    { url: 'img/HIS-PIPITO/11.jpg', caption: { es: 'Agenda diaria', en: 'Daily schedule' } }, 
+                    { url: 'img/HIS-PIPITO/12.jpg', caption: { es: 'Edición de una cita', en: 'Editing an appointment' } }, 
+                    { url: 'img/HIS-PIPITO/13.jpg', caption: { es: 'Comprobante de cita', en: 'Appointment receipt' } }, 
+                    { url: 'img/HIS-PIPITO/14.jpg', caption: { es: 'Búsqueda de pacientes', en: 'Patient search' } }, 
+                    { url: 'img/HIS-PIPITO/15.jpg', caption: { es: 'Ficha del paciente', en: 'Patient record' } }, 
+                    { url: 'img/HIS-PIPITO/16.jpg', caption: { es: 'Catálogo de especialidades', en: 'Specialty catalog' } }, 
+                    { url: 'img/HIS-PIPITO/17.jpg', caption: { es: 'Detalle de una especialidad', en: 'Specialty details' } }, 
+                    { url: 'img/HIS-PIPITO/18.jpg', caption: { es: 'Especialistas', en: 'Specialists' } }, 
+                    { url: 'img/HIS-PIPITO/19.jpg', caption: { es: 'Historial de citas por paciente', en: 'Appointment history by patient' } }, 
+                    { url: 'img/HIS-PIPITO/20.jpg', caption: { es: 'Reporte por paciente', en: 'Report by patient' } }, 
+                    { url: 'img/HIS-PIPITO/21.jpg', caption: { es: 'Historial de citas por especialista', en: 'Appointment history by specialist' } }, 
+                    { url: 'img/HIS-PIPITO/22.jpg', caption: { es: 'Reporte por especialista', en: 'Report by specialist' } }, 
+                    { url: 'img/HIS-PIPITO/23.jpg', caption: { es: 'Historial de citas por especialidad', en: 'Appointment history by specialty' } }, 
+                    { url: 'img/HIS-PIPITO/24.jpg', caption: { es: 'Reporte por especialidad', en: 'Report by specialty' } }, 
+                    { url: 'img/HIS-PIPITO/25.jpg', caption: { es: 'Catálogo de recursos', en: 'Resource catalog' } }, 
+                    { url: 'img/HIS-PIPITO/26.jpg', caption: { es: 'Reservas de salas y recursos', en: 'Room and resource bookings' } }
                 ]
             }, 
             {
@@ -1576,13 +1717,16 @@
                 category: 'backend',
                 title: 'Sis-HI',
                 repoUrl: 'https://github.com/danielquincy/Sis-HI',
-                shortDesc: { es: 'Gestión de Usuarios', en: 'User Management' },
+                shortDesc: { es: 'Asistencias escolares por salón para la iglesia Hosanna Infantil.', en: 'Classroom attendance for Hosanna Infantil Church.' },
                 details: {
                     ticket: '#9000', status: 'Active',
                     tech: ['Java 17'],
                     description: { es: 'Sistema de asistencias escolares para la iglesia Hosanna Infantil. Permite registrar encuentros por salón, gestionar maestros, asignar salones y consultar estadísticas según el rol del usuario.', 
                     en: 'School attendance system for Hosanna Infantil Church. Allows users to record meetings by classroom, manage teachers, assign classrooms, and view statistics based on user role.' },
-                    features: ['Sesión', 'Alertas', 'Uptime']
+                    features: {
+                        es: ['Registro de encuentros por salón', 'Gestión de maestros', 'Asignación de salones', 'Estadísticas según el rol'],
+                        en: ['Meeting records by classroom', 'Teacher management', 'Classroom assignment', 'Role-based statistics']
+                    }
                 },
                 images: [
                     { url: 'img/Sis-HI/1.jpg', caption: 'Inicio de sesión' }, 
@@ -1857,22 +2001,21 @@
                     } 
                 },
                 images: [
-                    { url: 'img/conferencias/devtalks/0.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/2.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/3.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/4.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/5.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/6.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/7.png', caption: 'Devtalks Nerdify' },
-                    { url: 'img/conferencias/devtalks/8.png', caption: 'Devtalks Nerdify' }
+                    { url: 'img/conferencias/devtalks/0.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/2.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/3.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/4.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/5.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/6.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/7.webp', caption: 'Devtalks Nerdify' },
+                    { url: 'img/conferencias/devtalks/8.webp', caption: 'Devtalks Nerdify' }
                 ]
             }
         ];
 
         // --- RENDERIZADO ---
-        const backendContainer = document.getElementById('backend-container');
-        //const frontendContainer = document.getElementById('frontend-container');
-        const aiContainer = document.getElementById('ai-container');  
+        const projectsContainer = document.getElementById('projects-container');
+        const filtersContainer = document.getElementById('project-filters');
         const conferencesContainer = document.getElementById('conferences-container');
         const experienceContainer = document.getElementById('experience-container');  
         const academicContainer = document.getElementById('academic-container');
@@ -1888,23 +2031,68 @@
         // Variables globales para el carrusel
         let currentSlideIndex = 0;
         let totalSlides = 0;
+        let currentImages = [];
+        let lastFocused = null;
+
+        // Proyectos destacados: van primero y llevan etiqueta
+        const featuredIds = ['assurance_agentic', 'his-pipito'];
+
+        // Filtros: por categoría o por tecnología
+        const usesTech = regex => p => p.details.tech.some(name => regex.test(name));
+        const projectFilters = [
+            { id: 'all', label: { es: 'Todos', en: 'All' }, match: () => true },
+            { id: 'backend', label: 'Backend', match: p => p.category === 'backend' },
+            { id: 'ai', label: { es: 'IA', en: 'AI' }, match: p => p.category === 'ai' },
+            { id: 'java', label: 'Java', match: usesTech(/\bjava\b/i) },
+            { id: 'spring', label: 'Spring Boot', match: usesTech(/spring boot/i) },
+            { id: 'python', label: 'Python', match: usesTech(/python/i) },
+            { id: 'postgres', label: 'PostgreSQL', match: usesTech(/postgresql/i) },
+            { id: 'docker', label: 'Docker', match: usesTech(/docker/i) }
+        ];
+        let activeFilter = 'all';
+
+        function renderFilters() {
+            filtersContainer.setAttribute('aria-label', staticTranslations[currentLang].filterLabel);
+            filtersContainer.innerHTML = '';
+            projectFilters.forEach(filter => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn';
+                btn.dataset.filter = filter.id;
+                btn.setAttribute('aria-pressed', filter.id === activeFilter);
+                btn.innerHTML = `${getText(filter.label)} <span>${projectsData.filter(filter.match).length}</span>`;
+                btn.addEventListener('click', () => {
+                    activeFilter = filter.id;
+                    filtersContainer.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', b === btn));
+                    renderProjectList();
+                });
+                filtersContainer.appendChild(btn);
+            });
+        }
+
+        function renderProjectList() {
+            const { match } = projectFilters.find(f => f.id === activeFilter);
+            const rank = p => featuredIds.includes(p.id) ? featuredIds.indexOf(p.id) : featuredIds.length;
+            const visible = projectsData.filter(match).sort((a, b) => rank(a) - rank(b));
+            projectsContainer.replaceChildren(...visible.map(createCard));
+        }
+
+        function renderStats() {
+            const t = staticTranslations[currentLang];
+            document.getElementById('stats').innerHTML = [
+                [projectsData.length, t.statProjects],
+                [academicData.length, t.statCerts]
+            ].map(([n, label]) => `<div class="stat"><strong>${n}</strong><span>${label}</span></div>`).join('');
+        }
 
         function renderProjects() {
-            backendContainer.innerHTML = '';
-          //  frontendContainer.innerHTML = '';
-            aiContainer.innerHTML = '';
             experienceContainer.innerHTML = '';
             conferencesContainer.innerHTML = '';
             academicContainer.innerHTML = '';
 
-            // Proyectos
-            projectsData.forEach(project => {
-                const card = createCard(project);
-                if (project.category === 'backend') 
-                backendContainer.appendChild(card);
-                else if (project.category === 'ai') 
-                aiContainer.appendChild(card);
-            });
+            renderFilters();
+            renderProjectList();
+            renderStats();
 
             // Experiencia
             experienceData.forEach(job => experienceContainer.appendChild(createCard(job)));
@@ -1935,16 +2123,17 @@
         function createCard(item) {
             // Tarjeta Académica
             if (item.category === 'academic') {
-                const card = document.createElement('div');
+                const card = document.createElement('button');
+                card.type = 'button';
                 card.className = 'academic-card';
                 card.onclick = () => openModal(item);
                 const t = staticTranslations[currentLang];
                 
                 card.innerHTML = `
-                    <div class="academic-icon"><i class="fas fa-certificate"></i></div>
-                    <div class="academic-title">${item.title}</div>
-                    <div class="academic-place">${item.place}</div>
-                    <div class="academic-link">${t.viewCert}</div>
+                    <span class="academic-icon"><i class="fas fa-certificate"></i></span>
+                    <span class="academic-title">${item.title}</span>
+                    <span class="academic-place">${item.place}</span>
+                    <span class="academic-link">${t.viewCert}</span>
                 `;
                 return card;
             }
@@ -1965,11 +2154,27 @@
             if (item.category === 'conference') btnText = t.btnInfo;
             if (item.category === 'experience') btnText = t.btnSkills;
 
+            // Proyectos y conferencias llevan captura; la experiencia conserva el icono
+            const hasCover = item.images && item.images.length > 0;
+            const featured = featuredIds.includes(item.id);
+            const media = hasCover
+                ? `<div class="card-media">
+                        <img src="img/portadas/${item.id}.webp" alt="" width="800" height="450" loading="lazy">
+                        ${featured ? `<span class="card-badge">${t.featured}</span>` : ''}
+                   </div>`
+                : `<div class="card-icon">${icon}</div>`;
+            const tech = item.details.tech;
+            const tags = hasCover
+                ? `<div class="card-tags">${tech.slice(0, 4).map(name => `<span>${name}</span>`).join('')}${tech.length > 4 ? `<span>+${tech.length - 4}</span>` : ''}</div>`
+                : '';
+            if (hasCover) card.classList.add('has-media');
+
             card.innerHTML = `
-                <div class="card-icon">${icon}</div>
+                ${media}
                 <h3 class="card-title">${item.title}</h3>
                 <p class="card-desc">${getText(item.shortDesc)}</p>
-                <button class="btn-details">${btnText}</button>
+                ${tags}
+                <button class="btn-details" aria-label="${btnText}: ${item.title}">${btnText}</button>
             `;
             return card;
         }
@@ -2084,85 +2289,137 @@
 
             } else {
                     // LÓGICA DE GALERÍA DE PROYECTOS/CONFERENCIAS
-                    // Si el ancho es móvil (<= 768px), ocultamos la galería para evitar problemas de layout
-                    if (window.innerWidth <= 768) {
-                        modalGalleryTitle.style.display = 'none'; // Ocultar título "GALERÍA"
-                        modalGallery.innerHTML = ''; // Vaciar contenido
-                    } else {
-                        // Modo Escritorio: Renderizar galería normal
-                        modalGalleryTitle.innerText = t.modalTitles.gallery;
-                        if (item.images && item.images.length > 0) {
-                            currentSlideIndex = 0;
-                            totalSlides = item.images.length;
-                            let slidesHtml = '';
-                            let indicatorsHtml = '';
-
-                            item.images.forEach((img, index) => {
-                                slidesHtml += `
+                    modalGalleryTitle.innerText = t.modalTitles.gallery;
+                    if (item.images && item.images.length > 0) {
+                        currentSlideIndex = 0;
+                        totalSlides = item.images.length;
+                        modalGallery.innerHTML = `
+                            <div class="carousel-container">
+                                <button class="carousel-btn prev" onclick="moveSlide(-1)" aria-label="${t.prev}">&#10094;</button>
+                                <button class="carousel-btn next" onclick="moveSlide(1)" aria-label="${t.next}">&#10095;</button>
+                                <div class="carousel-track" id="carouselTrack">${item.images.map((img, index) => `
                                     <div class="carousel-slide">
-                                        <img src="${img.url}" class="carousel-img" alt="${img.caption}" onerror="this.src='https://placehold.co/600x400/000000/FFF?text=Image+${index+1}'">
-                                        <div class="carousel-caption">${img.caption}</div>
-                                    </div>
-                                `;
-                                indicatorsHtml += `<div class="carousel-dot ${index === 0 ? 'active' : ''}" onclick="setSlide(${index})"></div>`;
-                            });
-
-                            modalGallery.innerHTML = `
-                                <div class="carousel-container">
-                                    <button class="carousel-btn prev" onclick="moveSlide(-1)">&#10094;</button>
-                                    <button class="carousel-btn next" onclick="moveSlide(1)">&#10095;</button>
-                                    <div class="carousel-track" id="carouselTrack">${slidesHtml}</div>
-                                    <div class="carousel-indicators" id="carouselIndicators">${indicatorsHtml}</div>
+                                        <button class="carousel-zoom" onclick="openLightbox(${index})" aria-label="${t.zoom}: ${getText(img.caption)}">
+                                            <img src="${img.url}" class="carousel-img" alt="${getText(img.caption)}" ${index > 1 ? 'loading="lazy"' : ''}>
+                                        </button>
+                                    </div>`).join('')}
                                 </div>
-                            `;
-                        } else {
-                            modalGallery.innerHTML = `<div style="color:var(--warning); font-family:var(--font-mono);">${t.warnNoAssets}</div>`;
-                        }
+                            </div>
+                            <div class="carousel-caption"><span id="carouselCaption"></span><span id="carouselCount"></span></div>
+                        `;
+                        currentImages = item.images;
+                        const track = document.getElementById('carouselTrack');
+                        // El dedo desplaza la pista; aquí solo se sigue su posición
+                        track.addEventListener('scroll', () => {
+                            const index = Math.round(track.scrollLeft / track.clientWidth);
+                            if (index !== currentSlideIndex) { currentSlideIndex = index; updateCaption(); }
+                        }, { passive: true });
+                        updateCaption();
+                    } else {
+                        modalGallery.innerHTML = `<div style="color:var(--warning); font-family:var(--font-mono);">${t.warnNoAssets}</div>`;
                     }
                 }
             }
+            lastFocused = document.activeElement;
+            document.body.style.overflow = 'hidden';
             modal.classList.add('active');
+            modal.querySelector('.modal-body').scrollTop = 0;
+            document.getElementById('modal-close').focus();
         }
 
         // Funciones del Carrusel
-        function moveSlide(step) {
-            currentSlideIndex += step;
-            if (currentSlideIndex >= totalSlides) currentSlideIndex = 0;
-            if (currentSlideIndex < 0) currentSlideIndex = totalSlides - 1;
-            updateCarousel();
-        }
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        function setSlide(index) {
-            currentSlideIndex = index;
-            updateCarousel();
-        }
-
-        function updateCarousel() {
+        function setSlide(index, smooth = true) {
+            currentSlideIndex = (index + totalSlides) % totalSlides;
             const track = document.getElementById('carouselTrack');
-            const dots = document.querySelectorAll('.carousel-dot');
-            
-            // Mover el track
-            if(track) track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
-            if(dots) dots.forEach((dot, idx) => {
-                if (idx === currentSlideIndex) dot.classList.add('active');
-                else dot.classList.remove('active');
+            track.scrollTo({ left: currentSlideIndex * track.clientWidth, behavior: smooth && !reduceMotion ? 'smooth' : 'instant' });
+            updateCaption();
+        }
+
+        function moveSlide(step) {
+            const next = currentSlideIndex + step;
+            // Al dar la vuelta se salta directo, sin recorrer toda la galería
+            setSlide(next, next >= 0 && next < totalSlides);
+        }
+
+        function updateCaption() {
+            document.getElementById('carouselCaption').textContent = getText(currentImages[currentSlideIndex].caption);
+            document.getElementById('carouselCount').textContent = `${currentSlideIndex + 1} / ${totalSlides}`;
+        }
+
+        // Imagen ampliada
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+
+        function openLightbox(index) {
+            const img = currentImages[index];
+            lightboxImg.src = img.url;
+            lightboxImg.alt = getText(img.caption);
+            document.getElementById('lightbox-caption').textContent = `${getText(img.caption)} (${index + 1} / ${totalSlides})`;
+            lightbox.classList.add('active');
+            document.getElementById('lightbox-close').focus();
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            const zoomBtn = document.querySelectorAll('.carousel-zoom')[currentSlideIndex];
+            if (zoomBtn) zoomBtn.focus({ preventScroll: true });
+        }
+
+        function stepGallery(step) {
+            if (!lightbox.classList.contains('active')) return moveSlide(step);
+            setSlide(currentSlideIndex + step, false);
+            openLightbox(currentSlideIndex);
+        }
+
+        lightbox.addEventListener('click', e => { if (!e.target.closest('.carousel-btn')) closeLightbox(); });
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            if (lastFocused) lastFocused.focus({ preventScroll: true });
+        }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+        document.addEventListener('keydown', e => {
+            if (!modal.classList.contains('active')) return;
+            if (e.key === 'Escape') return lightbox.classList.contains('active') ? closeLightbox() : closeModal();
+            if (!document.getElementById('carouselTrack')) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); stepGallery(-1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); stepGallery(1); }
+        });
+
+        // Efecto de escritura: el nombre ocupa su sitio desde el inicio y no mueve la página
+        const typingElement = document.getElementById('typing-text');
+        const fullName = typingElement.textContent;
+        function typeWriter(i = 0) {
+            typingElement.innerHTML = `${fullName.slice(0, i)}<span class="cursor"></span><span class="untyped">${fullName.slice(i)}</span>`;
+            if (i < fullName.length) setTimeout(typeWriter, 80, i + 1);
+        }
+
+        // Aparición de secciones al hacer scroll
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            const revealer = new IntersectionObserver(entries => entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('visible');
+                revealer.unobserve(entry.target);
+            }), { rootMargin: '0px 0px -10% 0px' });
+            document.querySelectorAll('section:not(#home) > *').forEach(el => {
+                el.classList.add('reveal');
+                revealer.observe(el);
             });
         }
 
-        function closeModal() { modal.classList.remove('active'); }
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-        // Typing Effect
-        const textToType = "Daniel Prado Amoretty";
-        const typingElement = document.getElementById('typing-text');
-        let i = 0;
-        function typeWriter() {
-            if (i < textToType.length) {
-                typingElement.innerHTML += textToType.charAt(i);
-                i++;
-                setTimeout(typeWriter, 150);
-            }
-        }
+        // Sección actual en el menú: la que cruza el centro de la pantalla
+        const spy = new IntersectionObserver(entries => entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(link => {
+                if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'true');
+                else link.removeAttribute('aria-current');
+            });
+        }), { rootMargin: '-50% 0px -50% 0px' });
+        document.querySelectorAll('section').forEach(section => spy.observe(section));
 
         // Scroll Top
         const scrollTopBtn = document.getElementById("scrollTopBtn");
@@ -2181,8 +2438,8 @@
 
         // Form Logic
         document.addEventListener('DOMContentLoaded', () => {
-            renderProjects();
-            setTimeout(typeWriter, 500);
+            updateLanguage();
+            if (!reduceMotion) typeWriter();
             
             const contactForm = document.getElementById('contact-form');
             const formStatus = document.getElementById('form-status');
